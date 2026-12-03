@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_corr_matrix",
+  "source_file": "프로젝트.sas",
+  "source_blob_sha": "e2eae30634f79d3005e340ca893c042538141dbc",
+  "source_commit": "9668c4d95617a7fed0413d3e34e546e21f2274de",
+  "notes": "Correlation matrix, scatter and matrix plots of the lifestyle variables against cancer; Excel import replaced by an 85-row inline stand-in (area x year) in autoexec."
+}

@@ -1,0 +1,210 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* stand-in for the Excel sheet the script imports: 85 rows, one per area and year */
+4          data work.import1;
+5            length area $ 24;
+6            input area $ year drinking smoking aerobic muscle sleeping stress cancer;
+7          datalines;
+93         ;
+94         run;
+NOTE: DATA WORK.IMPORT1
+
+NOTE: Processing inline DATALINES (85 lines)
+
+NOTE: The data set WORK.IMPORT1 has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95
+96         libname project (work);
+NOTE: Library PROJECT uses 1 concatenated paths.
+97
+98         /* 데이터셋 만들기 */
+99         DATA PROJECT.DATA2;
+100        	SET WORK.IMPORT1;
+101        RUN;
+NOTE: DATA PROJECT.DATA2
+
+
+NOTE: There were 85 observations read from the data set WORK.IMPORT1.
+NOTE: The data set PROJECT.DATA2 has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+102
+103        PROC PRINT DATA= PROJECT.DATA2;
+104        RUN;
+NOTE: PROC PRINT data=PROJECT.DATA2
+
+NOTE: PROC PRINT completed: 85 observations printed, 9 variables
+
+NOTE: There were 85 observations read from the data set PROJECT.DATA2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+105
+106
+107
+108
+109        /* 각 변수의 상자그림 */
+110        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+111
+112        proc sgplot data=WORK.IMPORT1;
+113        	vbox drinking;
+114        	yaxis grid;
+115        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+116        proc sgplot data=WORK.IMPORT1;
+117        	vbox smoking;
+118        	yaxis grid;
+119        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot1.svg
+120        proc sgplot data=WORK.IMPORT1;
+121        	vbox aerobic;
+122        	yaxis grid;
+123        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot2.svg
+124        proc sgplot data=WORK.IMPORT1;
+125        	vbox muscle;
+126        	yaxis grid;
+127        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot3.svg
+128        proc sgplot data=WORK.IMPORT1;
+129        	vbox sleeping;
+130        	yaxis grid;
+131        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot4.svg
+132        proc sgplot data=WORK.IMPORT1;
+133        	vbox stress;
+134        	yaxis grid;
+135        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot5.svg
+136        proc sgplot data=WORK.IMPORT1;
+137        	vbox cancer;
+138        	yaxis grid;
+139        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot6.svg
+140        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+141
+142
+143
+144
+145        /* 각 변수의 산점도 */
+146        proc sgplot data=WORK.IMPORT1;
+147        	scatter x=drinking y=cancer /;
+148        	xaxis grid;
+149        	yaxis grid;
+150        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+151        proc sgplot data=WORK.IMPORT1;
+152        	scatter x=smoking y=cancer /;
+153        	xaxis grid;
+154        	yaxis grid;
+155        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot1.svg
+156        proc sgplot data=WORK.IMPORT1;
+157        	scatter x=aerobic y=cancer /;
+158        	xaxis grid;
+159        	yaxis grid;
+160        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot2.svg
+161        proc sgplot data=WORK.IMPORT1;
+162        	scatter x=muscle y=cancer /;
+163        	xaxis grid;
+164        	yaxis grid;
+165        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot3.svg
+166        proc sgplot data=WORK.IMPORT1;
+167        	scatter x=sleeping y=cancer /;
+168        	xaxis grid;
+169        	yaxis grid;
+170        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot4.svg
+171        proc sgplot data=WORK.IMPORT1;
+172        	scatter x=stress y=cancer /;
+173        	xaxis grid;
+174        	yaxis grid;
+175        run;
+NOTE: PROC SGPLOT data=WORK.IMPORT1
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot5.svg
+176        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+177
+178
+179
+180
+181        /* 데이터를 시도별로 정렬 */
+182        PROC SORT DATA=PROJECT.data2 OUT=PROJECT2;
+183        BY area;
+184        RUN;
+NOTE: PROC SORT data=PROJECT.DATA2
+
+NOTE: There were 85 observations read from the data set PROJECT.DATA2.
+NOTE: The data set WORK.PROJECT2 has 85 observations and 9 variables.
+NOTE: PROC SORT statement used.
+185
+186        /* OLS 추정 회귀분석 - 전체 */
+187        PROC REG DATA=project2;
+188        	MODEL cancer= drinking smoking aerobic muscle sleeping stress/p clm cli dw vif collin r stb;
+189        	plot residual. * (predicted. drinking smoking aerobic muscle sleeping stress);
+190        	test drinking=0, smoking=0, aerobic=0, muscle=0, sleeping=0, stress=0;
+191        	output out = work.outlier2 P=predict R=residual rstudent =rstudent;
+192        RUN;
+193        QUIT;
+NOTE: PROC REG data=WORK.PROJECT2
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.OUTLIER2 written.
+194
+195        proc reg data=project2;
+196        	model cancer= drinking smoking aerobic muscle sleeping stress/acov spec;
+197
+NOTE: PROC REG data=WORK.PROJECT2
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart.svg
+NOTE: ODS plot written: ./ods_output/reg_plot.svg
+NOTE: ODS plot written: ./ods_output/reg_plot1.svg
+NOTE: ODS plot written: ./ods_output/reg_plot2.svg
+NOTE: ODS plot written: ./ods_output/reg_plot3.svg
+NOTE: ODS plot written: ./ods_output/reg_plot4.svg
+NOTE: ODS plot written: ./ods_output/reg_plot5.svg
+NOTE: ODS plot written: ./ods_output/reg_plot6.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg

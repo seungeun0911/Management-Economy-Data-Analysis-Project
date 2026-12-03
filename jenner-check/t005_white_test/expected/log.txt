@@ -1,0 +1,63 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* stand-in for the Excel sheet the script imports: 85 rows, one per area and year */
+4          data work.import;
+5            length area $ 24;
+6            input area $ year drinking smoking aerobic muscle sleeping stress cancer;
+7          datalines;
+93         ;
+94         run;
+NOTE: DATA WORK.IMPORT
+
+NOTE: Processing inline DATALINES (85 lines)
+
+NOTE: The data set WORK.IMPORT has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95
+96         libname project (work);
+NOTE: Library PROJECT uses 1 concatenated paths.
+97
+98         /* 데이터셋 만들기 */
+99         DATA PROJECT.DATA1;
+100        	SET WORK.IMPORT;
+101        RUN;
+NOTE: DATA PROJECT.DATA1
+
+
+NOTE: There were 85 observations read from the data set WORK.IMPORT.
+NOTE: The data set PROJECT.DATA1 has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+102
+103        /* 데이터를 시도별로 정렬 */
+104        PROC SORT DATA=PROJECT.data1 OUT=PROJECT;
+105        BY area;
+106        RUN;
+NOTE: PROC SORT data=PROJECT.DATA1
+
+NOTE: There were 85 observations read from the data set PROJECT.DATA1.
+NOTE: The data set WORK.PROJECT has 85 observations and 9 variables.
+NOTE: PROC SORT statement used.
+107
+108        /* white 검정 */
+109        proc model data=project;
+110        	parms b0 b1 b2 b3 b4 b5 b6;
+111        	cancer=b0+b1*drinking+b2*smoking+b3*aerobic+b4*muscle+b5*sleeping+b6*stress;
+112        	fit cancer/white;
+113        run;
+114
+115
+116
+117
+NOTE: PROC MODEL data=WORK.PROJECT
+
+NOTE:   Equations: 1, Parameters: 7, FIT statements: 1, SOLVE statements: 0
+NOTE: The Final Convergence Criteria table (ODS ConvCrit: R, PPC, RPC, Object, Trace(S), Objective Value) is not produced by PROC MODEL in Jenner -- those convergence measures are internal to the SAS minimizer and are not available here (see SAS spec etsug#03786, etsug#03672).
+NOTE: ODS plot written: ./ods_output/model_residuals.svg
+NOTE: ODS plot written: ./ods_output/model_fit.svg
+NOTE: ODS plot written: ./ods_output/model_diagnostics.svg
+NOTE: PROC MODEL completed. 1 model(s) processed.

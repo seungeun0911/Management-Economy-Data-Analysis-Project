@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-03T16:05:48.134369Z",
+  "_captured_run_id": "r_8d9cca63cb1f428583e4943979cfa741",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.IMPORT has 85 observations and 9 variables.",
+    "NOTE: The data set PROJECT.DATA1 has 85 observations and 9 variables.",
+    "NOTE: PROC REG data=WORK.GLS2",
+    "NOTE: PROC UNIVARIATE"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

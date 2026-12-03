@@ -1,0 +1,86 @@
+                                                   The Jenner System              16:05 Thursday, December 3, 2026     1
+
+
+                            Model Summary
+
+  Model Variables                                   1
+  Parameters                                        7
+  Equations                                         1
+  Number of Statements                              1
+
+  Model Variables    cancer
+  Parameters         b0 b1 b2 b3 b4 b5 b6
+  Equations          cancer
+
+
+                                                  The MODEL Procedure
+
+                     Dependent Variable: cancer
+
+                Nonlinear OLS Summary of Residual Errors
+
+                    DF        DF
+  Equation       Model     Error          SSE          MSE   Root MSE   R-Square   Adj R-Sq
+  -----------  -------  --------  -----------  -----------  ---------  ---------  ---------
+  CANCER             7        78   17984.0591  230.564859827  15.1843623  0.5330460  0.4971264
+  -----------  -------  --------  -----------  -----------  ---------  ---------  ---------
+
+                     OLS Estimation Summary
+
+                      Minimization Summary
+
+  Parameters Estimated                              7
+  Method                                        Gauss
+  Iterations                                        1
+
+  ---------------------------------------------------------------
+  Number of Observations                           85
+  DF (Error)                                       78
+  SSE                                      17984.0591
+  MSE                                      230.564860
+  R-Square                                     0.5330
+  Adj R-Sq                                     0.4971
+  Converged                                       Yes
+  ---------------------------------------------------------------
+
+                     Observations Processed
+
+  Read                                      85
+  Solved                                    85
+
+
+                       Nonlinear OLS Parameter Estimates
+
+                                   Approx                    Approx
+  Parameter      Estimate        Std Err    t Value    Pr > |t|
+  -----------  ------------  ------------  ---------  -----------
+  B0               284.8251      19.4214     14.67      <.0001
+  B1                 2.0914       0.2848      7.34      <.0001
+  B2                 1.7502       0.4401      3.98      0.0002
+  B3                -0.4382       0.1511     -2.90      0.0049
+  B4                -0.0792       0.2258     -0.35      0.7267
+  B5                 0.1511       0.3768      0.40      0.6895
+  B6                 0.0912       0.3635      0.25      0.8025
+  -----------  ------------  ------------  ---------  -----------
+
+                  White's Heteroscedasticity Test
+
+  ---------------------------------------------------------------
+  Test Statistic (Chi-Square)                 35.6873
+  Degrees of Freedom                               27
+  Pr > Chi-Square                              0.1223
+  ---------------------------------------------------------------
+
+           Heteroscedasticity Consistent (HCCME) Standard Errors
+
+                                   Robust                    Approx
+  Parameter      Estimate        Std Err    t Value    Pr > |t|
+  -----------  ------------  ------------  ---------  -----------
+  B0               284.8251      19.2640     14.79      <.0001
+  B1                 2.0914       0.2398      8.72      <.0001
+  B2                 1.7502       0.3684      4.75      <.0001
+  B3                -0.4382       0.1599     -2.74      0.0076
+  B4                -0.0792       0.2501     -0.32      0.7524
+  B5                 0.1511       0.4174      0.36      0.7183
+  B6                 0.0912       0.3307      0.28      0.7834
+  -----------  ------------  ------------  ---------  -----------
