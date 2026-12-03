@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-03T16:05:48.128982Z",
+  "_captured_run_id": "r_c9d5d47a342e4843bf9991a8de56fab0",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.IMPORT has 85 observations and 9 variables.",
+    "NOTE: The data set PROJECT.DATA1 has 85 observations and 9 variables.",
+    "NOTE: PROC UNIVARIATE",
+    "NOTE: PROC PLOT produced 5 plot(s) from 85 observations."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

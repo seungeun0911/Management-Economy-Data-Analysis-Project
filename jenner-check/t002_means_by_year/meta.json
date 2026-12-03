@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_means_by_year",
+  "source_file": "프로젝트.sas",
+  "source_blob_sha": "e2eae30634f79d3005e340ca893c042538141dbc",
+  "source_commit": "9668c4d95617a7fed0413d3e34e546e21f2274de",
+  "notes": "PROC MEANS mean/std of every variable BY year; Excel import replaced by an 85-row inline stand-in in autoexec."
+}

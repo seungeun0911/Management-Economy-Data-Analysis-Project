@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_area_dummies",
+  "source_file": "프로젝트.sas",
+  "source_blob_sha": "e2eae30634f79d3005e340ca893c042538141dbc",
+  "source_commit": "9668c4d95617a7fed0413d3e34e546e21f2274de",
+  "notes": "Region dummy variables (D1-D4) and the PROC REG on them; inline 85-row stand-in data in autoexec."
+}

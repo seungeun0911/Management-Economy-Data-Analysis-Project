@@ -1,0 +1,86 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* stand-in for the Excel sheet the script imports: 85 rows, one per area and year */
+4          data work.import;
+5            length area $ 24;
+6            input area $ year drinking smoking aerobic muscle sleeping stress cancer;
+7          datalines;
+93         ;
+94         run;
+NOTE: DATA WORK.IMPORT
+
+NOTE: Processing inline DATALINES (85 lines)
+
+NOTE: The data set WORK.IMPORT has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95
+96         libname project (work);
+NOTE: Library PROJECT uses 1 concatenated paths.
+97
+98         /* 데이터셋 만들기 */
+99         DATA PROJECT.DATA1;
+100        	SET WORK.IMPORT;
+101        RUN;
+NOTE: DATA PROJECT.DATA1
+
+
+NOTE: There were 85 observations read from the data set WORK.IMPORT.
+NOTE: The data set PROJECT.DATA1 has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+102
+103        /* 시도별 더미변수 */
+104        DATA dummy;
+105        	set project.data1;
+106        	if area in ('경기도', '서울특별시', '인천광역시') then do; D1=1; D2=0; D3=0; D4=0; D5=0; end;
+107        	  else if area='강원도' then do; D1=0; D2=1; D3=0; D4=0; D5=0; end;
+108        		 else if area in ('대구광역시', '부산광역시', '울산광역시', '경상남도', '경상북도') then do; D1=0; D2=0; D3=1; D4=0; D5=0; end;
+109        		    else if area in ('전라남도', '전라북도', '광주광역시', '제주특별자치도') then do; D1=0; D2=0; D3=0; D4=1; D5=0; end;
+110        			   else if area in ('세종특별자치시', '대전광역시', '충청남도', '충청북도') then do; D1=0; D2=0; D3=0; D4=0; D5=1; end;
+111        run;
+NOTE: DATA WORK.DUMMY
+
+
+NOTE: There were 85 observations read from the data set PROJECT.DATA1.
+NOTE: The data set WORK.DUMMY has 85 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+112
+113        proc reg data=dummy;
+114        	model cancer= drinking smoking aerobic muscle sleeping stress D1 D2 D3 D4/p clm cli dw vif collin r stb;
+115        	plot residual. * (predicted. drinking smoking aerobic muscle sleeping stress);
+116        	test drinking=0, smoking=0, aerobic=0, muscle=0, sleeping=0, stress=0;
+117        	output out = work.outlier R=residual rstudent =rstudent;
+118        run;
+119
+120        /* 정규성의 검정: 샤피로-윌크 통계량 W는 p값을 나타냄. p값이 유의수준보다 작으면 h0를 기각함. 즉, 오차항은 정규분포를 따른다. */
+121        PROC univariate DATA=outlier NORMAL PLOT;
+NOTE: PROC REG data=WORK.DUMMY
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.OUTLIER written.
+122        	VAR residual;
+123        RUN;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_plots_residual.svg
+124
+125
+126
+127
+128
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart.svg
+NOTE: ODS plot written: ./ods_output/reg_plot.svg
+NOTE: ODS plot written: ./ods_output/reg_plot1.svg
+NOTE: ODS plot written: ./ods_output/reg_plot2.svg
+NOTE: ODS plot written: ./ods_output/reg_plot3.svg
+NOTE: ODS plot written: ./ods_output/reg_plot4.svg
+NOTE: ODS plot written: ./ods_output/reg_plot5.svg
+NOTE: ODS plot written: ./ods_output/reg_plot6.svg

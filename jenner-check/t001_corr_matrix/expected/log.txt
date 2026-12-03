@@ -1,0 +1,64 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* stand-in for the Excel sheet the script imports: 85 rows, one per area and year */
+4          data work.import;
+5            length area $ 24;
+6            input area $ year drinking smoking aerobic muscle sleeping stress cancer;
+7          datalines;
+93         ;
+94         run;
+NOTE: DATA WORK.IMPORT
+
+NOTE: Processing inline DATALINES (85 lines)
+
+NOTE: The data set WORK.IMPORT has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95
+96         libname project (work);
+NOTE: Library PROJECT uses 1 concatenated paths.
+97
+98         /* 데이터셋 만들기 */
+99         DATA PROJECT.DATA1;
+100        	SET WORK.IMPORT;
+101        RUN;
+NOTE: DATA PROJECT.DATA1
+
+
+NOTE: There were 85 observations read from the data set WORK.IMPORT.
+NOTE: The data set PROJECT.DATA1 has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+102
+103        /* 상관계수를 활용한 다중공선성 진단 */
+104        proc corr data=PROJECT.DATA1 nosimple;
+105            var drinking smoking aerobic muscle sleeping stress cancer;
+106        run;
+NOTE: PROC CORR data=PROJECT.DATA1
+
+107
+108        proc corr data=PROJECT.DATA1 nosimple plots(only)=scatter;
+109            var drinking smoking aerobic muscle sleeping stress cancer;
+110        	with cancer;
+111        run;
+NOTE: PROC CORR data=PROJECT.DATA1
+
+NOTE: ODS plot written: ./ods_output/corr_scatterplot.svg
+NOTE: ODS plot written: ./ods_output/corr_scatterplot1.svg
+NOTE: ODS plot written: ./ods_output/corr_scatterplot2.svg
+NOTE: ODS plot written: ./ods_output/corr_scatterplot3.svg
+NOTE: ODS plot written: ./ods_output/corr_scatterplot4.svg
+112
+113        proc corr data=PROJECT.DATA1 nosimple plots(only)=matrix(nvar=all histogram);
+114            var drinking smoking aerobic muscle sleeping stress cancer;
+115        run;
+NOTE: PROC CORR data=PROJECT.DATA1
+
+NOTE: ODS plot written: ./ods_output/corr_matrixplot.svg
+116
+117
+118
+119

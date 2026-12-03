@@ -1,0 +1,111 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* stand-in for the Excel sheet the script imports: 85 rows, one per area and year */
+4          data work.import;
+5            length area $ 24;
+6            input area $ year drinking smoking aerobic muscle sleeping stress cancer;
+7          datalines;
+93         ;
+94         run;
+NOTE: DATA WORK.IMPORT
+
+NOTE: Processing inline DATALINES (85 lines)
+
+NOTE: The data set WORK.IMPORT has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95
+96         libname project (work);
+NOTE: Library PROJECT uses 1 concatenated paths.
+97
+98         /* 데이터셋 만들기 */
+99         DATA PROJECT.DATA1;
+100        	SET WORK.IMPORT;
+101        RUN;
+NOTE: DATA PROJECT.DATA1
+
+
+NOTE: There were 85 observations read from the data set WORK.IMPORT.
+NOTE: The data set PROJECT.DATA1 has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+102
+103        /* 데이터를 시도별로 정렬 */
+104        PROC SORT DATA=PROJECT.data1 OUT=PROJECT;
+105        BY area;
+106        RUN;
+NOTE: PROC SORT data=PROJECT.DATA1
+
+NOTE: There were 85 observations read from the data set PROJECT.DATA1.
+NOTE: The data set WORK.PROJECT has 85 observations and 9 variables.
+NOTE: PROC SORT statement used.
+107
+108        /* GLS 추정 */
+109        PROC REG DATA = project;
+110        MODEL CANCER = DRINKING SMOKING AEROBIC MUSCLE SLEEPING STRESS;
+111        OUTPUT OUT=GLS1 P=YHAT;
+112        RUN;
+113
+114        DATA GLS2;
+NOTE: PROC REG data=WORK.PROJECT
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.GLS1 written.
+115           SET GLS1;
+116           W=1/YHAT**2;
+117        RUN;
+NOTE: DATA WORK.GLS2
+
+
+NOTE: There were 85 observations read from the data set WORK.GLS1.
+NOTE: The data set WORK.GLS2 has 85 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+118
+119        PROC REG DATA=GLS2;
+120           WEIGHT W;
+121           MODEL CANCER= DRINKING SMOKING AEROBIC MUSCLE SLEEPING STRESS/p clm cli dw vif collin r stb;
+122           output out = work.outlier P=predict R=residual rstudent =rstudent;
+123           RUN;
+124
+125        /* 정규성의 검정: 샤피로-윌크 통계량 W는 p값을 나타냄. p값이 유의수준보다 작으면 h0를 기각함. 즉, 오차항은 정규분포를 따른다. */
+126        PROC univariate DATA=outlier NORMAL PLOT;
+NOTE: PROC REG data=WORK.GLS2
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.OUTLIER written.
+127        	VAR residual;
+128        RUN;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_plots_residual.svg
+129
+130
+131
+132        /* muscle, sleeping 제거 후 재분석 */
+133        PROC REG DATA=GLS2;
+134           WEIGHT W;
+135           MODEL CANCER= DRINKING SMOKING AEROBIC STRESS/p clm cli dw vif collin r stb;
+136           output out = work.outlier P=predict R=residual rstudent =rstudent;
+137           RUN;
+138
+139        PROC univariate DATA=outlier NORMAL PLOT;
+NOTE: PROC REG data=WORK.GLS2
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.OUTLIER written.
+140        	VAR residual;
+141        RUN;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_plots_residual1.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics2.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart1.svg

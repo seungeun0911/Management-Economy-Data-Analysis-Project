@@ -1,0 +1,142 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* stand-in for the Excel sheet the script imports: 85 rows, one per area and year */
+4          data work.import;
+5            length area $ 24;
+6            input area $ year drinking smoking aerobic muscle sleeping stress cancer;
+7          datalines;
+93         ;
+94         run;
+NOTE: DATA WORK.IMPORT
+
+NOTE: Processing inline DATALINES (85 lines)
+
+NOTE: The data set WORK.IMPORT has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95
+96         libname project (work);
+NOTE: Library PROJECT uses 1 concatenated paths.
+97
+98         /* 데이터셋 만들기 */
+99         DATA PROJECT.DATA1;
+100        	SET WORK.IMPORT;
+101        RUN;
+NOTE: DATA PROJECT.DATA1
+
+
+NOTE: There were 85 observations read from the data set WORK.IMPORT.
+NOTE: The data set PROJECT.DATA1 has 85 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+102
+103        /* 데이터를 시도별로 정렬 */
+104        PROC SORT DATA=PROJECT.data1 OUT=PROJECT;
+105        BY area;
+106        RUN;
+NOTE: PROC SORT data=PROJECT.DATA1
+
+NOTE: There were 85 observations read from the data set PROJECT.DATA1.
+NOTE: The data set WORK.PROJECT has 85 observations and 9 variables.
+NOTE: PROC SORT statement used.
+107
+108        /* OLS 추정 회귀분석 - 전체 */
+109        PROC REG DATA=project;
+110        	MODEL cancer= drinking smoking aerobic muscle sleeping stress/p clm cli dw vif collin r stb;
+111        	plot residual. * (predicted. drinking smoking aerobic muscle sleeping stress);
+112        	test drinking=0, smoking=0, aerobic=0, muscle=0, sleeping=0, stress=0;
+113        	output out = work.outlier P=predict R=residual rstudent =rstudent;
+114        RUN;
+115        QUIT;
+NOTE: PROC REG data=WORK.PROJECT
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.OUTLIER written.
+116
+117        /* 회귀계수 B1에 대한 유의성 검정(유의수준 0.05), residual*x는 독립변수에 대한 잔차의 산점도,
+118        rstudent*predict 오차항의 등분산성이 성립하는지 보기 위한 산점도 (0을 중심으로 랜덤하게 나타나나, 어느 한쪽으로 쏠려서 나타나지 않는가) */
+119        PROC PLOT DATA=outlier HPERCENT=30 VPERCENT=30;
+120        	PLOT residual*(drinking smoking aerobic muscle sleeping stress) rstudent*predict;
+121        RUN;
+122
+123        /* 정규성의 검정: 샤피로-윌크 통계량 W는 p값을 나타냄. p값이 유의수준보다 작으면 h0를 기각함. 즉, 오차항은 정규분포를 따른다. */
+124        PROC univariate DATA=outlier NORMAL PLOT;
+NOTE: PROC PLOT data=WORK.OUTLIER
+
+NOTE: PROC PLOT produced 7 plot(s) from 85 observations.
+125        	VAR residual;
+126        RUN;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_plots_residual.svg
+127
+128
+129
+130
+131        /* Mallow CP를 이용한 독립변수 선택 */
+132        PROC REG DATA=project;
+133        	MODEL cancer= drinking smoking aerobic muscle sleeping stress/selection=cp;
+134        RUN;
+135        QUIT;
+NOTE: PROC REG data=WORK.PROJECT
+
+NOTE: PROC REG: processed 1 job(s) in batch
+136
+137
+138
+139
+140        /* muscle, sleeping 변수 제거 후 재분석 */
+141        PROC REG DATA=project;
+142        	MODEL cancer= drinking smoking aerobic stress/p clm cli dw r vif stb;
+143        	plot residual. * (predicted. drinking smoking aerobic stress);
+144        	test drinking=0, smoking=0, aerobic=0, stress=0;
+145        	output out = work.outlier P=predict R=residual rstudent =rstudent;
+146        RUN;
+147        QUIT;
+NOTE: PROC REG data=WORK.PROJECT
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.OUTLIER written.
+148
+149        /* 회귀계수 B1에 대한 유의성 검정(유의수준 0.05), residual*x는 독립변수에 대한 잔차의 산점도,
+150        rstudent*predict 오차항의 등분산성이 성립하는지 보기 위한 산점도 (0을 중심으로 랜덤하게 나타나나, 어느 한쪽으로 쏠려서 나타나지 않는가) */
+151        PROC PLOT DATA=outlier HPERCENT=30 VPERCENT=30;
+152        	PLOT residual*(drinking smoking aerobic stress) rstudent*predict;
+153        RUN;
+154
+155        /* 정규성의 검정: 샤피로-윌크 통계량 W는 p값을 나타냄. p값이 유의수준보다 작으면 h0를 기각함. 즉, 오차항은 정규분포를 따른다. */
+156        PROC univariate DATA=outlier NORMAL PLOT;
+NOTE: PROC PLOT data=WORK.OUTLIER
+
+NOTE: PROC PLOT produced 5 plot(s) from 85 observations.
+157        	VAR residual;
+158        RUN;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_plots_residual1.svg
+159
+160
+161
+162
+163
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart.svg
+NOTE: ODS plot written: ./ods_output/reg_plot.svg
+NOTE: ODS plot written: ./ods_output/reg_plot1.svg
+NOTE: ODS plot written: ./ods_output/reg_plot2.svg
+NOTE: ODS plot written: ./ods_output/reg_plot3.svg
+NOTE: ODS plot written: ./ods_output/reg_plot4.svg
+NOTE: ODS plot written: ./ods_output/reg_plot5.svg
+NOTE: ODS plot written: ./ods_output/reg_plot6.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics1.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals1.svg
+NOTE: ODS plot written: ./ods_output/reg_diagnostics2.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
+NOTE: ODS plot written: ./ods_output/reg_residualchart1.svg
+NOTE: ODS plot written: ./ods_output/reg_plot7.svg
+NOTE: ODS plot written: ./ods_output/reg_plot8.svg
+NOTE: ODS plot written: ./ods_output/reg_plot9.svg
+NOTE: ODS plot written: ./ods_output/reg_plot10.svg
+NOTE: ODS plot written: ./ods_output/reg_plot11.svg

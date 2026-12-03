@@ -1,0 +1,7 @@
+{
+  "bundle": "t007_data2_boxplots_reg",
+  "source_file": "프로젝트2.sas",
+  "source_blob_sha": "aa1add1ec329724eb6116eeb3f4caf47292d906d",
+  "source_commit": "9668c4d95617a7fed0413d3e34e546e21f2274de",
+  "notes": "data2 variant: box plots, scatter plots, full OLS and the ACOV/SPEC regression; Excel import replaced by an inline 85-row stand-in (WORK.IMPORT1) in autoexec."
+}
